@@ -177,8 +177,6 @@ If this code or the underlying benchmark is useful for your research, please cit
 }
 ```
 
-GitHub's **Cite this repository** metadata points to the same paper through [CITATION.cff](CITATION.cff).
-
 ## License
 
 The project code is licensed under [Apache License 2.0](LICENSE). Copyright and third-party attribution notices are provided in [NOTICE](NOTICE). Third-party datasets, models, and upstream software are not relicensed by this repository.
