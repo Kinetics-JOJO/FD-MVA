@@ -4,11 +4,10 @@
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Python 3.11](https://img.shields.io/badge/Python-3.11-blue.svg)](pyproject.toml)
-[![MMedFD paper](https://img.shields.io/badge/arXiv-2509.19817-b31b1b.svg)](https://arxiv.org/abs/2509.19817)
+
 
 FD-MVA separates **time-critical floor control** from **asynchronous semantic verification and clinical generation**. A fast reflex path provisionally mutes playback when a patient interrupts; a slower path refines the transcript, guards medical concepts, adjudicates the interruption, and regenerates the response. An explicit playback contract then resumes or redirects the dialogue instead of leaving the agent latched in a yield state.
 
-This repository contains the **technical implementation only**: core Python packages, experiment entry points, configuration files, synthetic-input tests, and the two overview figures used in this README. Experimental datasets, frozen results, generated tables, technical reports, model weights, raw audio, and session transcripts are not included.
 
 > **Research software only.** FD-MVA is not a certified medical device and must not be used for clinical triage, diagnosis, or treatment without appropriate validation, regulatory approval, and clinician oversight.
 
@@ -162,7 +161,7 @@ The implementation is intended for research on full-duplex control, constrained 
 
 ## Citation
 
-If this code or the underlying benchmark is useful for your research, please cite the **MMedFD paper**:
+If this code or the underlying benchmark is useful for your research, please cite the **MMedFD paper**:[![MMedFD paper](https://img.shields.io/badge/arXiv-2509.19817-b31b1b.svg)](https://arxiv.org/abs/2509.19817)
 
 > Hongzhao Chen, XiaoYang Wang, Jing Lan, Hexiao Ding, Yufeng Jiang, MingHui Yang, DanHui Xu, Jun Luo, Nga-Chun Ng, Gerald W. Y. Cheng, Yunlin Mao, and Jung Sun Yoo. **MMedFD: A Real-world Healthcare Benchmark for Multi-turn Full-Duplex Automatic Speech Recognition.** arXiv:2509.19817, 2025. [Paper](https://arxiv.org/abs/2509.19817) · [Dataset and resources](https://github.com/Kinetics-JOJO/MMedFD)
 
