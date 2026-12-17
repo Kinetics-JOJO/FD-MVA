@@ -1,0 +1,35 @@
+# Local environments and caches
+.venv/
+.venv-*/
+.cache/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Generated quickstart output
+outputs/
+
+# Full-data work products: use a separate work copy
+data/cache/
+data/raw/
+data/external/**
+!data/external/sidbench/
+!data/external/sidbench/dataset_audit.json
+models/
+pretrained_models/
+release/
+third_party/
+work/
+
+# Large media and local logs
+*.wav
+*.mp3
+*.mp4
+*.pt
+*.pth
+*.safetensors
+*.log
+results.tsv

@@ -1,0 +1,105 @@
+# FD-MVA Phase A canonical evidence-chain rebuild (2026-11-30)
+schema_version: rebuild-2026-11-v1
+project_root: null  # defaults to the package root; FD_MVA_ROOT may be used in a work copy
+
+inputs:
+  # The task brief omitted the tts/ directory; this is the existing source file.
+  sessions_tts: "data/processed/tts/sessions_tts.jsonl"
+  tts_quality: "data/processed/tts_quality.json"
+  redflag_lexicon: "data/lexicon/redflag.txt"
+  release_validation: "release/validation.json"
+  release_pii_report: "release/pii_mask_report.json"
+  legacy_splits: "data/processed/splits.json"
+  query_audio_root: "${MMEDFD_QUERY_AUDIO_ROOT}"
+  tts_audio_root: "data/processed"
+
+outputs:
+  root: "data/processed/rebuild"
+  allowed_roots:
+    - "data/processed/rebuild"
+  canonical_sessions: "canonical_sessions.jsonl"
+  lockbox_sessions: "lockbox_sessions.DO_NOT_OPEN_UNTIL_FINAL.json"
+  splits: "splits.json"
+  manifest: "manifest.json"
+  audit_baseline: "audit_baseline.json"
+
+qc:
+  exclude_response_only_orphans: true
+  anomaly_ids_field: "all_anomalous_seg_ids"
+  expected_source_rows: 1270
+  expected_eligible_sessions: 1265
+  expected_orphan_sessions: 5
+  expected_source_agent_segments: 4463
+  expected_anomaly_segments: 10
+  expected_kept_agent_segments: 4453
+  expected_anomalies_by_legacy_split:
+    train: 8
+    dev: 2
+    test: 0
+  expected_release:
+    User/train: 1011
+    User/eval: 127
+    User/test: 127
+    Agent/train: 3575
+    Agent/eval: 457
+    Agent/test: 421
+  wav_sample_rate_hz: 16000
+  wav_channels: 1
+  wav_sample_width_bytes: 2
+  duration_tolerance_s: 0.031
+
+split:
+  seed: 20261130
+  ratios:
+    train: 0.8
+    dev: 0.1
+    lockbox: 0.1
+  unit: "session; duplicate-text connected components are atomic"
+  segment_buckets: ["0", "1", "2", "3", "4-7", "8+"]
+  redflag_source: "data/lexicon/redflag.txt substring hit in source query/agent text"
+  duplicate_normalization: "NFKC + casefold + remove all Unicode whitespace"
+  duplicate_scope: "query and every QC-kept agent segment"
+  group_segment_rule: "maximum post-QC agent-segment count within a duplicate group"
+  min_lockbox_sessions: 100
+  max_lockbox_sessions: 150
+
+lockbox:
+  marker: "DO_NOT_OPEN_UNTIL_FINAL"
+  create_once: true
+  permitted_purpose: "final_evaluation"
+  requires_frozen_protocol: true
+  allow_reopen: false
+  audit_read_rule: "ID/count/hash metadata and marker prefix only; never parse session text"
+  legacy_test_role: "contaminated_confirmation_only_not_lockbox"
+
+audit:
+  audio_samples_per_visible_split: 8
+  audio_sample_seed: 20261130
+  scoring:
+    initial_score: 100
+    p0_fail_deduction: 10
+    p0_warn_deduction: 4
+    p1_fail_deduction: 4
+    p1_warn_deduction: 2
+    floor: 0
+  required_run_manifest_fields:
+    - "run_id"
+    - "generated_command"
+    - "git_commit"
+    - "code_dirty"
+    - "config_hash"
+    - "data_hash"
+    - "canonical_manifest_sha256"
+    - "timeline_hash"
+    - "gate_run_id"
+    - "checkpoint_hash"
+    - "split"
+    - "mode"
+    - "seed"
+    - "selection_split"
+    - "teacher_label_split"
+    - "n_total"
+    - "n_eligible"
+    - "n_success"
+    - "n_timeout"
+    - "lockbox_access"

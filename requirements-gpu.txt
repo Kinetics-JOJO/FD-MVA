@@ -1,0 +1,17 @@
+# Optional model inference. Install into a separate environment, not the Quickstart venv.
+-r requirements.txt
+torch>=2.4
+torchaudio>=2.4
+transformers>=4.46,<6
+accelerate>=0.34
+sentence-transformers>=3
+huggingface-hub>=0.26,<2
+safetensors>=0.4
+funasr==1.4.16
+modelscope>=1.20
+faster-whisper==1.2.1
+librosa>=0.10,<1
+sounddevice>=0.5
+peft>=0.13
+# Easy Turn's recorded stack (Python 3.10, torch 2.1, transformers 4.44) needs its own env.
+# CosyVoice2 and Moshi are source installations; see docs/DATA.md and docs/REPRODUCIBILITY.md.

@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this software or the underlying benchmark, please cite the MMedFD paper."
+title: "FD-MVA: Decoupling Real-Time Floor Control from Asynchronous Semantic Verification in Full-Duplex Medical Voice Agents"
+type: software
+license: Apache-2.0
+authors:
+  - name: "FD-MVA contributors"
+repository-code: "https://github.com/Kinetics-JOJO/FD-MVA"
+preferred-citation:
+  type: article
+  title: "MMedFD: A Real-world Healthcare Benchmark for Multi-turn Full-Duplex Automatic Speech Recognition"
+  authors:
+    - family-names: Chen
+      given-names: Hongzhao
+    - family-names: Wang
+      given-names: XiaoYang
+    - family-names: Lan
+      given-names: Jing
+    - family-names: Ding
+      given-names: Hexiao
+    - family-names: Jiang
+      given-names: Yufeng
+    - family-names: Yang
+      given-names: MingHui
+    - family-names: Xu
+      given-names: DanHui
+    - family-names: Luo
+      given-names: Jun
+    - family-names: Ng
+      given-names: Nga-Chun
+    - family-names: Cheng
+      given-names: Gerald W. Y.
+    - family-names: Mao
+      given-names: Yunlin
+    - family-names: Yoo
+      given-names: Jung Sun
+  year: 2025
+  journal: "arXiv preprint arXiv:2509.19817"
+  url: "https://arxiv.org/abs/2509.19817"

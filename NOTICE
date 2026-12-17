@@ -1,0 +1,24 @@
+FD-MVA technical code
+Copyright 2026 FD-MVA contributors
+
+The project code is licensed under Apache-2.0 (see LICENSE). This NOTICE does not
+relicense any third-party dataset, model, or upstream source code.
+
+No experimental datasets, raw audio, session transcripts, frozen result evidence,
+generated reports, model weights, or upstream repositories are bundled.
+
+Third-party data and models
+- MMedFD Lite (HanselZz/MMedFD): CC BY-NC 4.0, non-commercial use only. Users must
+  obtain the data separately and comply with its data card.
+- SID-Bench: users must obtain the dataset and review upstream permissions
+  themselves. Absence of a license is not permission to redistribute.
+- DEMAND (Joachim Thiemann, Nobutaka Ito, Emmanuel Vincent), Zenodo record 1227121:
+  CC BY-SA 3.0. No recording or mixture is bundled.
+- Qwen/Qwen3-4B, internlm/internlm2_5-7b-chat, iic/SenseVoiceSmall,
+  BAAI/bge-small-zh-v1.5, Whisper/faster-whisper, Silero VAD, ASLP-lab/Easy-Turn,
+  CosyVoice2, Moshi, and Full-Duplex-Bench retain their own licenses and terms.
+  Review the exact revision before downloading or using them. Custom remote code
+  requires separate security review.
+
+The file src/tts/wetext_shim.py is project code providing a small compatibility shim;
+it is not a copy of the upstream WeText library.

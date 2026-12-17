@@ -1,0 +1,46 @@
+schema_version: sid-group-calibration-v1
+preparation_only: true
+execute_now: false
+description: SID 无官方 dev；任何新扫描只能使用预冻结的源会话调参纪律，禁止官方 test 适应性选点。
+data_roles:
+  official_zh_test:
+    role: historical_descriptive_results_only
+    adaptive_threshold_selection: false
+    adaptive_fir_anchor_selection: false
+    controller_shopping: false
+  author_calibration:
+    role: secondary_analysis_workpoint_selection
+    official_dev: false
+  author_confirmation:
+    role: evaluate_frozen_workpoints_once
+    official_untouched_test: false
+split:
+  unit: source_session
+  implementation: scripts/rebuild/sid_protocol.py::source_session
+  seed: 20261202
+  algorithm: sort_by_sha256(source_session|seed)_then_assign_whole_groups
+  group_overlap_allowed: false
+  shared_by_all_controllers: true
+  english_transcribed_switchboard_role: sensitivity_only_not_chinese_tuning
+  source_cluster_bootstrap_required: true
+controllers:
+  tunable: [generic_prefix_length, tuned_fsm]
+  fixed_points: [easy_turn, qwen_zero_shot]
+  easy_turn_native_scalar_threshold: null
+  qwen_native_scalar_threshold: null
+  post_decision_dwell_is_adapter_not_native_threshold: true
+grid:
+  predefined_before_new_predictions: true
+  on_missing_legal_calibration: no_go
+  on_first_yield_traces_insufficient: regenerate_causal_traces_not_time_shift
+  pareto_required_for_current_claims: false
+  maximum_workpoints_per_tunable_controller: 5
+anchor:
+  fir_target: 0.07
+  must_be_preregistered_from_deployment_constraint: true
+  select_on_author_calibration_only: true
+  test_result_driven_interpolation: false
+  report_conditional_irl_denominator: true
+completion:
+  partial_grid_allowed_in_main_claims: false
+  after_confirmation_change_grid: no_go_new_independent_data_required

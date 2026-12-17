@@ -1,0 +1,48 @@
+schema_version: tts-restart-cache-v1
+preparation_only: true
+execute_now: false
+description: 预合成确认语与动态语义应答分别计时；不得用缓存首包冒充分动态 TTS 首包。
+cache:
+  acknowledgments:
+    - ack_id: ack_listen_01
+      text: 收到，我在听，请继续说。
+      allowed_context: generic_user_interruption
+      prohibited_context: [diagnosis, medication_change, emergency_disposition]
+      wav_sha256: required_after_future_synthesis
+      tts_model_revision: required_after_future_synthesis
+      prompt_hash: required_after_future_synthesis
+  key_fields: [ack_id, text, voice_hash, model_revision, prompt_hash, sample_rate]
+  wrong_context_policy: no_playback
+metrics:
+  cached_ack_first_audio:
+    start: restart_request
+    end: first_cached_audio_buffer_submitted_to_audio_api
+    includes: [cache_lookup, wav_decode, audio_queue]
+    excludes: [llm_generation, dynamic_tts]
+    target_p50_ms: 300
+    target_p95_ms: 600
+  dynamic_meaningful_response_first_audio:
+    start: restart_request
+    end: first_semantic_response_audio_buffer_submitted_to_audio_api
+    includes: [response_text_ready, streaming_tts_first_chunk, audio_queue]
+    excludes: [cached_acknowledgment]
+    target: report_measured_value_no_presumed_600ms_success
+  ack_to_meaningful_response_gap:
+    required: true
+  buffer_resume_contract_only:
+    separate_from_new_tts_response: true
+  cache_hit_rate:
+    required: true
+  wrong_ack_rate:
+    required: true
+measurement:
+  cold_and_warm_disk_cache_separate: true
+  audio_api_timestamp_required: true
+  playback_contract_only_claim: software_queue_latency_not_audible_device_latency
+  trials_hot: 30
+  trials_cold_process: 5
+  raw_trial_array_required: true
+claims:
+  cached_ack_is_not_dynamic_tts_recovery: true
+  short_ack_is_not_clinical_answer: true
+  no_result_driven_600ms_guarantee: true

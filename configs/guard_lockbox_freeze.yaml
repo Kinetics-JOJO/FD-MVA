@@ -1,0 +1,88 @@
+# guard_lockbox_freeze.yaml — Guard lockbox 终评冻结协议（2026-12-01）
+#
+# 纪律：本配置登记的任何文件在终评中不得修改；06 号脚本在打开 lockbox 前
+# 逐一校验 sha256，不一致即中止。lockbox 只开一次，结果出来后不再据以调参。
+#
+# 生成依据：dev 开发期报告 reports/guard_rebuild.md（2026-12-01 冻结工作点）。
+
+freeze_version: guard-lockbox-freeze-v1
+created_utc: "2026-12-01T00:00:00+08:00"
+run_id: guard-lockbox-final-2026-12-01
+
+# ---- 词表（train-only 1011 sessions，guard_01 产出） -----------------------
+lexicon:
+  path: data/processed/rebuild/guard/concepts_train.txt
+  sha256: 88e9aa2156df286bb5516e879b9dbcae94eeb39849e88e0a0b79089b8a507a42
+  n_concepts: 4658
+  rule: train 文本 + 内置公开药品/检查词表；dev/lockbox 文本零参与
+
+# ---- 冻结工作点（train 1011 网格选出，dev 128 确认；见 workpoint.json） -----
+workpoint:
+  lexical:
+    scoring: "v1: score = sim*freq_w - asr_conf（无拼音/无快速通道）"
+    conf_thresh: 0.6
+  lexical_pinyin:
+    weights: {alpha: 0.6, beta: 0.2, gamma: 0.2, delta: 1.0}
+    fast_thresh: -0.1
+    conf_thresh: 0.6
+    guard_config: {conf_low: 0.7, dist_max: 2, min_chars: 2, mark_only_conf: 0.95}
+  semantic:
+    model: "Qwen/Qwen3-4B"
+    decode: {do_sample: false, max_new_tokens: 80, batch_size: 16}
+    prompt_sha256_via: scripts/19_guard_semantic_label.py  # SYSTEM_PROMPT 冻结于该文件哈希
+    verdicts_require_run_id: guard-lockbox-final-2026-12-01
+  llm_full_correction:
+    model: "Qwen/Qwen3-4B"
+    decode: {do_sample: false, max_new_tokens: 256, batch_size: 16}
+    prompt_sha256_via: scripts/rebuild/guard_04_llm_correct.py
+    scope: lockbox 全文纠错（同 dev 臂口径）
+
+# ---- 评估器与统计口径 --------------------------------------------------------
+evaluator:
+  hcwer: src/mmedfd/metrics/hcwer.py   # 严格口径 = S+near+D+I；概念 P/R/F1 micro
+  metrics_reuse: scripts/18_guard_eval.py  # score_text/micro_from/bootstrap/归因
+  bootstrap: {n_boot: 1000, seed: 42, cluster: session(chat_id)}
+  harmful_definition: "auto-label：替换独立作用于原文后概念错误数上升（≠人工临床判定）"
+  harmful_cap: 0.10                    # §5.4 判定线（semantic 臂）
+
+# ---- 冻结文件清单（sha256 逐一校验，06 号脚本强制执行） -----------------------
+frozen_files:
+  - {path: data/processed/rebuild/guard/concepts_train.txt,
+     sha256: 88e9aa2156df286bb5516e879b9dbcae94eeb39849e88e0a0b79089b8a507a42}
+  - {path: data/processed/rebuild/guard/workpoint.json,
+     sha256: bc28f3676c1bfdae68e074682c6798fb9fd4e1442368aae9c8e239b1268ce28a}
+  - {path: src/mmedfd/guard.py,
+     sha256: eefc57247f3cfed1aa1b5666e875c8344e46d78ae3c74a369bcb2d7336cb688e}
+  - {path: src/mmedfd/metrics/hcwer.py,
+     sha256: db576c5f8b6e9d081a14c5b5adc073fbf961af51825b2ba51cf755dda4424ca8}
+  - {path: scripts/18_guard_eval.py,
+     sha256: 01ac2307a730866a9a21967006dff8f2b3aed46972a235947206047b1a0579c1}
+  - {path: scripts/19_guard_semantic_label.py,
+     sha256: 365682a00ce24f0898d3bb32d4f6ff96d5a78c9ee0af6e41b77a1c131a8b8002}
+  - {path: scripts/rebuild/guard_03_semantic_label.py,
+     sha256: 13f74deeb42d0b901303bede59ee6dd426f2f33a3e2f920cbc1ef3860e2c03aa}
+  - {path: scripts/rebuild/guard_04_llm_correct.py,
+     sha256: 7750846526afe40118142206725cb4c5b0dad865873ba8701d32b5d084025175}
+  - {path: scripts/rebuild/guard_06_lockbox_prep.py,
+     sha256: 12195a9a095817e5460d51f4941f34db4565fd598e2193f4e102041933a70f3a}
+  - {path: scripts/rebuild/guard_07_lockbox_llm.py,
+     sha256: bd2618b6380442361a3ec2c6ba6cab740aea77d7fa8ee6e4c46724e13ae77d25}
+  - {path: scripts/rebuild/guard_08_lockbox_report.py,
+     sha256: 08abae938e07e382213efb8561a4404dc2008f35ee8946a8a5665f0365081cf6}
+
+# ---- lockbox 开封登记 ---------------------------------------------------------
+lockbox:
+  file: data/processed/rebuild/lockbox_sessions.DO_NOT_OPEN_UNTIL_FINAL.json
+  file_sha256: 912f032b481b71d82075552ee3f6b6cf936aeba333489e3a716496a6acff1858
+  n_sessions: 126
+  open_reason: "Guard 论文主结果终评：dev 开发期结果已冻结（reports/guard_rebuild.md），按本协议对 lockbox 126 会话一次性运行五臂终评"
+  first_open_utc_recorded_in: data/processed/rebuild/guard/lockbox_audit.json
+  policy: "lockbox used once, no subsequent tuning"
+
+# ---- 输出路径 -------------------------------------------------------------------
+outputs:
+  prep: [lockbox_pairs.jsonl, lockbox_semantic_input.jsonl, lockbox_llm_input.jsonl]
+  llm: [lockbox_semantic_verdicts.jsonl, lockbox_llm_corrected.jsonl]
+  final_json: data/processed/rebuild/guard/lockbox_final.json
+  report: reports/guard_lockbox.md
+  audit: data/processed/rebuild/guard/lockbox_audit.json

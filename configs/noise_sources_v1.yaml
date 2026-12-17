@@ -1,0 +1,358 @@
+schema_version: noise-sources-v1
+review_date: "2026-12-04"
+scope: source_and_license_review_only
+preparation_only: true
+execute_now: false
+download_now: false
+audio_downloaded_by_this_review: false
+gpu_started_by_this_review: false
+model_download_allowed_now: false
+gate_semantics:
+  go: source_acceptable_only_if_all_listed_conditions_pass_files_not_downloaded
+  no-go: do_not_use_for_guard_acoustic_stress
+  execution_ready: false
+overall_decision:
+  real_recorded_noise_plus_optional_measured_rir: go
+  approved_claim: controlled_mixing_with_real_nonhospital_environmental_recordings_and_optional_measured_nonhospital_rir
+  hospital_noise_claim: no-go
+  hospital_rir_claim: no-go
+  clinical_acoustic_validation_claim: no-go
+  minimum_legal_bundle:
+    noise_files: [demand_ohallway_16k, demand_pcafeter_16k]
+    optional_rir: but_reverbdb_rir_only
+    fallback_noise_if_sharealike_unacceptable: musan_selected_public_domain_or_cc0_real_ambient_only
+sources:
+  han_hospital_ambient_noise:
+    official_url: https://www.kaggle.com/datasets/nafin59/hospital-ambient-noise
+    official_api_url: https://www.kaggle.com/api/v1/datasets/view/nafin59/hospital-ambient-noise
+    paper_url: https://doi.org/10.36227/techrxiv.19950155
+    repository_url: https://github.com/mHealthBuet/Heart-Sound-Denoising
+    dataset_authors_as_cited: [Shams Nafisa Ali, Samiul Based Shuvo]
+    kaggle_creator_name: TensorKitty
+    kaggle_owner_ref: nafin59
+    kaggle_version: 2
+    kaggle_total_bytes: 253512203
+    recording_provenance: paper_self_report_one_68min_youtube_video_manually_cut_into_562_five_second_chunks
+    source_cluster: single_video_not_independent_hospital_corpus
+    source_video_url: null
+    source_video_creator: null
+    source_video_license: null
+    upstream_rights_chain_verified: false
+    real_hospital_scene_independently_verified: false
+    format:
+      original_folder: Hospital noise original
+      original_chunks: 562
+      seconds_per_chunk: 5
+      original_sample_rate_hz: 44100
+      derived_folder: Hospital noise filtered resampled
+      derived_processing: third_order_butterworth_lowpass_500hz_then_resample_1000hz
+    license_spdx_as_listed: CC-BY-NC-ND-4.0
+    license_url: https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.en
+    license_evidence: Kaggle_API_licenseName_and_official_CC_legalcode
+    license_limits:
+      - noncommercial_only
+      - attribution_license_link_and_change_notice_when_sharing
+      - adapted_material_may_be_produced_for_noncommercial_use_but_not_shared
+      - kaggle_label_does_not_cure_missing_upstream_video_rights
+      - privacy_rights_not_granted_by_copyright_license
+    availability: no-go
+    approved_for_experiment: false
+    canonical_name: excluded_han_single_video_provenance_and_upstream_license_unresolved
+    download_recommendation: do_not_download_for_guard_experiment
+    unblock_requirements:
+      - exact_original_video_url_and_archived_evidence
+      - original_rightsholder_and_reuse_license
+      - permission_for_chunking_mixing_and_intended_distribution
+      - kaggle_uploader_rights_chain
+      - privacy_and_ethics_review
+      - noncommercial_use_and_no_adapted_audio_sharing_plan
+    manifest_required_extra_fields:
+      - source_video_url
+      - source_video_creator
+      - source_video_license_evidence
+      - source_video_license_evidence_sha256
+      - rightsholder_permission
+      - adapted_audio_share_allowed
+  slr28_real_rirs_isotropic_noises:
+    official_url: https://www.openslr.org/28/
+    outer_package_license_as_listed: Apache-2.0
+    outer_license_evidence_url: https://www.openslr.org/28/
+    upstream_license_controls: true
+    upstream_sources:
+      rwcp:
+        official_url: https://research.nii.ac.jp/src/en/RWCP-SSD.html
+        mirror_url: https://www.openslr.org/13/
+        license: research_and_development_only
+        general_redistribution_cleared: false
+      air:
+        official_mirror_url: https://www.openslr.org/20/
+        license: not_stated_in_download
+        general_redistribution_cleared: false
+      reverb_2014:
+        official_url: http://reverb2014.dereverberation.com/
+        license: upstream_reuse_permission_not_verified_in_this_review
+        general_redistribution_cleared: false
+    format: {sample_rate_hz: 16000, bit_depth: 16, container: WAV}
+    hospital_rir: false
+    availability: no-go
+    approved_for_experiment: false
+    canonical_name: excluded_slr28_real_rir_mixed_upstream_license
+    download_recommendation: do_not_download_for_measured_rir_experiment
+    download_files:
+      - file_id: slr28_rirs_noises_zip
+        url: https://www.openslr.org/resources/28/rirs_noises.zip
+        size_bytes: 1311166223
+        upstream_md5: e6f48e257286e05de56413b4779d8ffb
+        sha256: compute_if_future_legal_audit_download_is_authorized
+        download: false
+    prohibited_claims:
+      - all_slr28_real_rirs_are_apache_2_0
+      - slr28_is_hospital_rir
+      - simulated_rirs_can_be_called_measured_rirs
+    manifest_required_extra_fields:
+      - upstream_subcorpus
+      - upstream_source_url
+      - upstream_license
+      - outer_package_license
+      - upstream_redistribution_permission
+  but_reverbdb_rir_only:
+    official_url: https://speech.fit.vut.cz/software/but-speech-fit-reverb-database
+    paper_url: https://arxiv.org/html/1811.06795v2
+    paper_doi: 10.1109/JSTSP.2019.2917582
+    authors: [Igor Szöke, Miroslav Skácel, Ladislav Mošner, Jakub Paliesek, Jan “Honza” Černocký]
+    producer: Brno University of Technology Speech@FIT
+    license_spdx: CC-BY-4.0
+    license_url: https://creativecommons.org/licenses/by/4.0/
+    license_evidence:
+      - current_official_release_page_explicit_CC_BY_4_0
+      - formal_paper_explicit_CC_BY_4_0
+    license_caveat: linked_read_me_is_v0_2_prerelease_with_old_Apache_2_0_text_final_archive_license_conflict_stops_use
+    room_types: [office, stairs, hotel_room, conference_room, lecture_room, meeting_room]
+    current_release_room_count: 9
+    measured_rir: true
+    simulated_rir: false
+    hospital_rir: false
+    format_claim_from_linked_readme:
+      container: WAV
+      sample_rate_hz: 16000
+      channels: 1
+      pcm: signed_integer
+      bit_depth: 16
+      verify_each_wav_header_after_download: true
+    availability: go
+    execution_status: pending_download_and_final_archive_license_verification
+    approved_now: false
+    canonical_name: but_reverbdb_measured_nonhospital_rir
+    download_files:
+      - file_id: but_reverbdb_rir_only
+        url: http://merlin.fit.vutbr.cz/ReverbDB/BUT_ReverbDB_rel_19_06_RIR-Only.tgz
+        size_bytes: 9308593693
+        last_modified_header: "Wed, 05 Jun 2019 12:31:28 GMT"
+        upstream_md5: null
+        sha256: required_after_download
+        license_evidence_sha256: required_after_download
+        include_only: [RIR, metadata, license_text]
+        exclude: [LibriSpeech_retransmission_117GB, HUB5, NIST_SRE, silence_as_noise_source]
+    attribution_requirement: credit_BUT_Speech_at_FIT_and_authors_link_CC_BY_4_0_indicate_changes
+    allowed_claim: measured_nonhospital_room_reverb
+    manifest_required_extra_fields:
+      - room_id
+      - room_type
+      - mic_id
+      - speaker_setup_id
+      - rir_archive_member_path
+      - final_archive_license_text
+      - final_archive_license_sha256
+      - rir_wav_sha256
+  demand_real_environmental_noise:
+    official_url: https://zenodo.org/records/1227121
+    official_api_url: https://zenodo.org/api/records/1227121
+    paper_url: https://inria.hal.science/hal-00796707/document
+    doi: 10.5281/zenodo.1227121
+    authors: [Joachim Thiemann, Nobutaka Ito, Emmanuel Vincent]
+    recording_provenance: real_recordings_Rennes_France_and_vicinity_May_to_August_2012_16_microphone_array_contiguous_not_spliced
+    current_release_environment_count: 15
+    hospital_scene: false
+    simulated_noise: false
+    license_spdx: CC-BY-SA-3.0
+    license_url: https://creativecommons.org/licenses/by-sa/3.0/
+    license_evidence:
+      - Zenodo_record_description_explicit_CC_BY_SA_3_0
+      - original_paper_explicit_CC_BY_SA_3_0
+    license_metadata_conflict: Zenodo_API_structured_license_says_cc_by_4_0_but_description_and_paper_say_CC_BY_SA_3_0_conservative_review_uses_CC_BY_SA_3_0
+    license_limits:
+      - attribution_and_change_notice
+      - share_adapted_material_under_CC_BY_SA_3_0_when_distributed
+      - confirm_clean_speech_license_before_publishing_mixtures
+      - if_sharealike_cannot_be_met_do_not_publish_mixed_audio
+    format:
+      archives: ZIP
+      recordings_per_scene: 16
+      layout: 16_synchronous_single_channel_WAV_files
+      available_sample_rates_hz: [16000, 48000]
+      bit_depth: verify_from_WAV_header_after_download
+    availability: go
+    execution_status: pending_download_hash_wav_and_channel_freeze
+    approved_now: false
+    canonical_name: demand_real_environmental_noise_nonhospital
+    download_files:
+      - file_id: demand_ohallway_16k
+        canonical_name: demand_office_hallway_real_noise_nonhospital
+        scene_description: office_building_hallway_with_occasional_people_passing
+        url: https://zenodo.org/records/1227121/files/OHALLWAY_16k.zip?download=1
+        size_bytes: 77941854
+        upstream_md5: fe918bbb0e63e73d09ba7f4843ef33f1
+        sha256: required_after_download
+        channel_selection: freeze_channel_01_on_dev_after_integrity_check_never_select_on_lockbox
+      - file_id: demand_pcafeter_16k
+        canonical_name: demand_office_cafeteria_real_noise_nonhospital
+        scene_description: busy_office_cafeteria
+        url: https://zenodo.org/records/1227121/files/PCAFETER_16k.zip?download=1
+        size_bytes: 107431494
+        upstream_md5: 99927d148128254141a9417d051510bb
+        sha256: required_after_download
+        channel_selection: freeze_channel_01_on_dev_after_integrity_check_never_select_on_lockbox
+    download_note: open_Zenodo_record_automated_HEAD_returned_403_no_GET_or_bypass_attempted_use_official_page_or_retry_later
+    allowed_claim: real_recorded_office_hallway_and_office_cafeteria_noise_not_hospital
+    manifest_required_extra_fields:
+      - scene_id
+      - scene_description
+      - recording_location
+      - recording_date_range
+      - channel_id
+      - synchronous_channel_group
+      - sharealike_license
+      - adapted_audio_distribution_license
+  musan_selected_real_ambient_noise:
+    official_url: https://www.openslr.org/17/
+    paper_url: https://ar5iv.labs.arxiv.org/html/1510.08484
+    authors: [David Snyder, Guoguo Chen, Daniel Povey]
+    top_level_license_as_listed: CC-BY-4.0
+    actual_license_rule: per_file_LICENSE_controls_do_not_relabel_every_file_CC_BY_4_0
+    license_evidence:
+      - OpenSLR_SLR17_top_level_license_label
+      - MUSAN_paper_sections_2_and_2_3_per_file_LICENSE_and_source_categories
+      - package_per_file_LICENSE_required_after_download
+    noise_sources:
+      free_sound: paper_states_public_domain_verify_each_LICENSE_entry_and_preserve_exact_wording
+      sound_bible: CC_licensed_per_file_attribution_required
+    paper_inclusion_policy: creative_commons_or_US_public_domain_and_commercial_use_allowed
+    noise_file_count: 929
+    noise_approximate_hours: 6
+    format: {container: WAV, sample_rate_hz: 16000}
+    realness_caveat: noise_also_contains_DTMF_dialtones_fax_and_other_technical_sounds_not_all_real_environmental_recordings
+    hospital_scene: false
+    availability: go
+    selection_condition: only_individual_PUBLIC_DOMAIN_or_CC0_entries_with_verified_real_ambient_recording_and_scene_otherwise_no_go
+    execution_status: pending_download_and_per_file_license_and_content_review
+    approved_now: false
+    canonical_name_pattern: musan_freesound_<source_id>_<verified_scene>_real_noise_nonhospital
+    download_files:
+      - file_id: musan_complete_archive
+        url: https://www.openslr.org/resources/17/musan.tar.gz
+        size_bytes: 11086114085
+        upstream_md5: 0c472d4fc0c5141eca47ad1ffeb2a7df
+        sha256: required_after_download
+        official_noise_only_archive_available: false
+        include_only: [noise/free-sound_selected_verified_entries, associated_LICENSE]
+        exclude: [speech, music, technical_synthetic_tones, unknown_scene, unclear_license]
+    allowed_claim: specific_verified_real_ambient_recordings_from_MUSAN_Freesound_not_hospital
+    manifest_required_extra_fields:
+      - source_clip_id
+      - source_clip_title
+      - source_clip_url
+      - per_file_license
+      - per_file_license_verbatim
+      - per_file_attribution
+      - public_domain_jurisdiction_note
+      - real_ambient_recording_verified
+      - verified_scene
+      - content_reviewer
+execution_gates_before_any_future_run:
+  - explicit_future_download_authorization
+  - official_size_and_upstream_MD5_match_where_available
+  - compute_SHA256_for_archive_used_WAV_and_license_evidence
+  - save_source_version_final_download_URL_download_time_and_archive_member_path
+  - BUT_final_archive_license_matches_current_CC_BY_4_0_evidence_without_unresolved_conflict
+  - DEMAND_scene_16_synchronous_channels_and_WAV_headers_verified_channel_frozen_on_dev
+  - MUSAN_per_file_license_source_and_real_ambient_content_verified_if_used
+  - freeze_noise_IDs_RIR_IDs_channels_offsets_seed_SNR_algorithm_and_ASR_revision_on_dev
+  - no_tuning_to_target_HC_WER_and_no_lockbox_asset_selection
+  - publication_plan_satisfies_attribution_sharealike_and_clean_speech_license
+manifest_required_fields:
+  - asset_id
+  - canonical_name
+  - source_dataset
+  - source_version
+  - source_url
+  - download_url
+  - final_download_url
+  - upstream_source_url
+  - original_creator
+  - uploader
+  - recording_scene
+  - recording_location
+  - recording_date
+  - real_recorded_noise
+  - simulated_noise
+  - hospital_scene
+  - measured_rir
+  - hospital_rir
+  - archive_path
+  - archive_member_path
+  - byte_size
+  - upstream_md5
+  - sha256
+  - sample_rate_hz
+  - bit_depth
+  - channels
+  - channel_id
+  - duration_seconds
+  - license_spdx
+  - license_url
+  - license_evidence_url
+  - license_evidence_archive_member
+  - license_evidence_sha256
+  - attribution_text
+  - modifications
+  - adapted_audio_share_allowed
+  - adapted_audio_distribution_license
+  - reviewer
+  - review_date
+  - approval_status
+mixture_manifest_required_fields:
+  - clean_audio_sha256
+  - noise_id
+  - noise_sha256
+  - noise_offset_samples
+  - rir_id
+  - rir_sha256
+  - seed
+  - snr_algorithm
+  - target_snr_db
+  - achieved_snr_db
+  - mixture_sha256
+  - clipping_check
+  - asr_revision
+  - freeze_split
+naming_and_claims:
+  allowed:
+    - controlled_mixing_with_real_DEMAND_office_hallway_and_office_cafeteria_recordings
+    - optional_BUT_ReverbDB_measured_nonhospital_room_reverb
+    - not_a_hospital_or_clinical_acoustic_validation
+  prohibited:
+    - hospital_environment_validation
+    - real_hospital_noise_robustness
+    - clinical_acoustic_safety_validated
+    - hospital_RIR
+    - DEMAND_hospital_hallway_or_hospital_cafeteria
+    - MUSAN_hospital_noise
+    - HAN_noncopyright_means_unrestricted_redistribution
+    - SLR28_all_measured_RIRs_Apache_2_0
+    - all_MUSAN_noise_CC_BY_4_0_or_all_real_field_recordings
+    - synthetic_or_postproduction_material_presented_as_hospital_environment
+fallback:
+  if_BUT_fails: run_DEMAND_noise_only_without_RIR_and_without_hospital_claim
+  if_DEMAND_fails_or_sharealike_unacceptable: use_only_MUSAN_per_file_public_domain_or_CC0_verified_real_ambient_entries
+  if_all_noise_sources_fail: skip_acoustic_noise_experiment_run_other_preregistered_work_and_report_no_hospital_noise_validation
+  simulated_material_fallback_for_hospital_claim: forbidden

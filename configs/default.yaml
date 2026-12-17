@@ -1,0 +1,25 @@
+# MMedFD Phase-0 全局配置
+
+# ---- 原始数据根（只读！任何代码/脚本一律不得向以下目录写入） ----
+raw_data:
+  asr: "${MMEDFD_ASR_ROOT}"          # READ-ONLY 原始 ASR 数据
+  asr_train: "${MMEDFD_ASR_TRAIN_ROOT}"  # READ-ONLY 原始训练数据
+
+# ---- 工作区路径（可写） ----
+paths:
+  processed: "data/processed"
+  cache: "data/cache"
+  reports: "reports"
+  figs: "reports/figs"
+
+# ---- 随机种子 ----
+seed: 42
+
+# ---- 时间轴参数 ----
+timeline:
+  gap_lognormal_median_ms: 500      # gap 对数正态分布中位数 500ms
+  gap_scale_factors: [0.5, 1.0, 2.0]  # 三档缩放 ×0.5 / ×1 / ×2
+
+# ---- 语速先验 ----
+speech_rate:
+  chars_per_second: 4.5

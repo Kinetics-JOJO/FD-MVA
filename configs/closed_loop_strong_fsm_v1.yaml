@@ -1,0 +1,63 @@
+schema_version: closed-loop-strong-fsm-v1
+execution:
+  enabled: true
+  gpu_visible_devices: "0"
+  only_gpu: 0
+  offline: true
+  allow_model_download: false
+  shard_sessions: 7
+model:
+  name: Qwen/Qwen3-4B
+  revision: 1cfa9a7208912126459214e8b04321603b3df60c
+  local_snapshot: data/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c
+  max_new_tokens: 220
+protocol:
+  preregistration: data/processed/rebuild/closed_loop/preregistered_redflag.json
+  preregistration_sha256: 407b9c87b893fac71fda968e3b5f2d1fa2c6eeaa2527c82f47f33c40d8eb8e3a
+  canonical_sessions: data/processed/rebuild/canonical_sessions.jsonl
+  sessions_count: 28
+  seeds: [11, 33]
+  arm: tuned_fsm
+  micro_step_s: 0.4
+  chars_per_second: 4.5
+  max_t_s: 300.0
+  max_agent_responses: 4
+  resume_wrapper: ResumeAfterYieldWrapper
+  resume_min_silence_s: 0.8
+  silence_speak_ms: 37.5
+  onset_yield_ms: 800.0
+  fsm_semantic_inputs_forbidden: [r_t, transcript, partial_text, embedding, medical_lexicon]
+legacy_clean_closure:
+  summary: data/processed/rebuild/closed_loop/redflag_patient_closure_fix.json
+  runs: data/processed/rebuild/closed_loop/redflag_runs_patient_closure_fix.jsonl
+  runs_sha256: 2aeeede0cbb44030f7817163e0d2401aad089393f023f0ed3c269ea1c6ca3238
+  expected_runs: 168
+  expected_arms: [fd_mva, lexicon_yield, never_yield]
+  variant: patient_closure_fix
+  public_code_git_commit: 3c6755f6fcf0921291b96068afb4cad4cb44d479
+  code_sha256:
+    src/mmedfd/eval/closed_loop.py: ddd310fea29c9e3812609a39a29ee77b7a8f969feb4c64010bb950fa75104f89
+    src/mmedfd/eval/patient_v2.py: 26053e8a90b946e27246decb6e03fbd42a8928d5e7fbf2c4a1e6f9cda3685f48
+    src/mmedfd/control/playback.py: 18cef9a33222844c87fa5fa8ac6bc307cc426ec213122a193cc5ff7e0da1c973
+    scripts/rebuild/closed_loop_redflag.py: 0892b6f7e2ed0924ef2e1222fbf5cbb928f82853f8276e2aa11f766c1398c9ec
+smoke:
+  seeds: [11]
+  session_count: 2
+  select_first_n_preregistered_sessions: 2
+  require_real_m4_generation_event: true
+outputs:
+  root: data/processed/rebuild/closed_loop_strong
+  preflight: environment_preflight.json
+  smoke: smoke.json
+  smoke_runs: smoke_runs.jsonl
+  runs: runs.jsonl
+  failed_runs: failed_runs.jsonl
+  run_manifest: run_manifest.jsonl
+  full: fsm_full.json
+  report: reports/closed_loop_strong_fsm.md
+claims:
+  shared_resume_credit: shared_wrapper_not_learned_gate_exclusive
+  no_presumed_superiority: true
+  censor_separate: true
+  timeout_in_eligible_denominator: true
+  partial_never_complete: true

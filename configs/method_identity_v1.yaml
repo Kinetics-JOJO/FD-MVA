@@ -1,0 +1,138 @@
+schema_version: method-identity-v1
+preparation_only: true
+description: 唯一实验身份登记；不允许用展示名称替代代码、权重和数据血缘。
+required_arms: [closed_loop_gate, sid_prefix_length, sid_qwen, latency_gate, guard_offline]
+
+runtime_fast_path:
+  script: scripts/rebuild/e2e_latency.py
+  implementation: mmedfd.metrics.hcwer.extract_concepts
+  matcher: exact_aho_corasick
+  edit_distance: 0
+  is_lexical_guard: false
+  supports_one_edit: false
+  sensevoice_c_t: {value: 1.0, placeholder: true, calibrated: false, used_as_measured_confidence: false}
+
+arms:
+  closed_loop_gate:
+    display_name: FD-MVA learned gate (closed-loop)
+    role: learned_closed_loop_controller
+    checkpoint: models/rebuild/gate_best.pt
+    checkpoint_sha256: db98e799fd5acc47a35324197652d9fcbd6118388ab240d6c08313467540281c
+    config: models/rebuild/gate_seed42/config.json
+    config_sha256: 619f9b782a3d52d11af71562ed451e2c50a860cbe2442c58252974cb60c3209f
+    decode: action_logit_minus_empirical_risk_cost
+    model_config: {risk_per_action: false, d_model: 256, n_layers: 2, n_heads: 8, ffn: 1024, embedding_input_dim: 512, embedding_token_dim: 128}
+    training_assets:
+      teacher_model: Qwen/Qwen3-4B zero-shot
+      teacher_revision: unknown
+      teacher_revision_policy: unknown_required_no_inheritance
+      teacher_labels: data/processed/rebuild/teacher_labels_train.jsonl
+      train_decision_points: 7292
+      train_sessions: 802
+      dev_decision_points: 1121
+      dev_sessions: 126
+      selection: three_cpu_seeds_select_on_dev
+      loss: KL(teacher)+BCE(counterfactual)+CE(oracle)
+      note: 教师 revision 未登记，禁止借用 SID 或当前缓存 revision 倒填。
+    data_split:
+      train: canonical_train_only
+      selection: canonical_dev_v1_est_chars_scale_1
+      evaluation: canonical_dev_closed_loop
+      lockbox_used_for_training_or_selection: false
+    inputs:
+      evidence: [v_t, c_t, e_t, r_t, h_t]
+      transcript_embedding: BAAI/bge-small-zh-v1.5 (512d)
+      training_c_t: 1.0 placeholder
+      transcript_mode: text_mode_with_runtime_audio_evaluated_separately
+
+  sid_prefix_length:
+    display_name: ASR Prefix-Length + Dwell (0.4 s / 3 units)
+    role: deterministic_prefix_length_controller
+    checkpoint: null
+    config: data/external/sidbench/semantic_gate/preregistered_config.json
+    config_file_sha256: 14c3dece47bdb06140155b79685d6d7dcb2e2ce0f88e90e239c162db622b7fd6
+    protocol_canonical_sha256: 2f390b9bee0c7f87f5aa927fc4d8244f2b4bbdd9efdd409d0a0f03d51ecc02b4
+    decode: yield_when_prefix_at_least_0.4s_and_3_units_then_lock
+    training_assets: {type: no_learned_controller_and_no_fd_mva_checkpoint, tuned_on_sid: false}
+    data_split: {name: SID-Bench official zh test, role: evaluation_only_no_threshold_selection, rows: 1600}
+    inputs:
+      asr: iic/SenseVoiceSmall cumulative visible prefix
+      asr_model_sha256: 833ca2dcfdf8ec91bd4f31cfac36d6124e0c459074d5e909aec9cabe6204a3ea
+      fields: [partial_text, audio_t_end_s]
+      medical_redflag_lexicon: false
+      fd_mva_r_t: not_used
+    forbidden_identity_terms: [semantic, fd_mva_r0, generic_lexicon]
+
+  sid_qwen:
+    display_name: Qwen3-4B zero-shot semantic gate (SID only)
+    role: independent_zero_shot_four_state_classifier
+    checkpoint: data/cache/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c
+    checkpoint_sha256: null
+    config: data/external/sidbench/semantic_gate/preregistered_config.json
+    config_file_sha256: 14c3dece47bdb06140155b79685d6d7dcb2e2ce0f88e90e239c162db622b7fd6
+    model_repo: Qwen/Qwen3-4B
+    model_revision: 1cfa9a7208912126459214e8b04321603b3df60c
+    decode: greedy_four_state_json_complete_incomplete_wait_to_yield
+    training_assets: {type: zero_shot_no_sid_training, teacher_revision: not_applicable}
+    data_split: {name: SID-Bench official zh test, role: evaluation_only_no_prompt_or_threshold_selection, rows: 1600}
+    inputs:
+      asr: iic/SenseVoiceSmall cumulative visible prefix
+      prompt: frozen_four_state_prompt
+      future_audio_or_reference_transcript: false
+
+  latency_gate:
+    display_name: learned gate v2 (latency chain only)
+    role: latency_chain_controller
+    checkpoint: models/learned_gate_v2/gate_final.pt
+    checkpoint_sha256: 2505c2200a370db0be528df9b77f7b775075cfad6a03b21d29ed4bdb13aa376c
+    config: models/learned_gate_v2/train_metrics.json
+    config_sha256: c746a1629e4e1a1a5cfbdfb90adb8a0986acd6c12d7ad4334968667b2c577b7f
+    decode: action_argmax
+    model_config: {risk_per_action: true, d_model: 256, n_layers: 2, embedding_input_dim: 512, embedding_token_dim: 128}
+    training_assets:
+      teacher_model: Qwen/Qwen3-4B zero-shot
+      teacher_revision: unknown
+      teacher_revision_policy: unknown_required_no_inheritance
+      train_decision_points: 9181
+      dev_decision_points: 1184
+      lineage: legacy_v2_not_rebuild_7292
+    data_split:
+      train: legacy_train
+      selection: legacy_dev
+      evaluation: rebuild_e2e_dev_latency_trials
+      note: 仅用于延迟链，不得与 closed_loop_gate 的 7292 点资产或权重混称。
+    inputs:
+      evidence: [v_t, c_t, e_t, r_t, h_t]
+      transcript_embedding: BAAI/bge-small-zh-v1.5 (512d)
+      frontend: SenseVoiceSmall or Whisper controls
+
+  guard_offline:
+    display_name: Offline lexical-pinyin Guard with semantic rollback
+    role: offline_guard_evaluation_pipeline
+    checkpoint: null
+    config: configs/guard_lockbox_freeze.yaml
+    config_sha256: 81c59b3a58ba90ebeffc20a0c288a5797540db811bba81e636ef857ce003057d
+    workpoint: data/processed/rebuild/guard/workpoint.json
+    workpoint_sha256: bc28f3676c1bfdae68e074682c6798fb9fd4e1442368aae9c8e239b1268ce28a
+    decode: deterministic_candidate_selection_then_semantic_rollback
+    training_assets:
+      concepts: data/processed/rebuild/guard/concepts_train.txt
+      concept_count: 4658
+      concept_source: canonical_train_text_only
+      working_point_selection: train_grid_then_dev_confirmation
+      semantic_model: Qwen/Qwen3-4B
+      semantic_revision: unknown
+      semantic_revision_policy: unknown_required_no_inheritance
+    data_split:
+      train_sessions: 1011
+      dev_sessions: 128
+      lockbox_sessions: 126
+      lockbox_role: opened_once_final_evaluation_no_subsequent_tuning
+    inputs:
+      pipeline: offline faster-whisper large-v3 transcript plus word probabilities
+      asr_model: faster-whisper large-v3
+      asr_revision: unknown
+      asr_decode: float16_zh_beam_5_condition_on_previous_text_false
+      word_confidence: required
+      realtime_fast_path: false
+      reference_and_hypothesis: data/processed/rebuild/guard/lockbox_pairs.jsonl

@@ -1,0 +1,51 @@
+schema_version: closed-loop-clean-strong-v1
+preparation_only: true
+description: 固定 clean patient closure；在共享恢复契约下比较控制策略，不跑真实 Qwen。
+environment:
+  name: clean_patient_closure
+  patient_closure_fixed: true
+  patient_code: src/mmedfd/eval/patient_v2.py
+  runner_code: src/mmedfd/eval/closed_loop.py
+  protocol_reference: data/processed/rebuild/closed_loop/preregistered_redflag.json
+  main_table_closure_ablation_row: false
+  historical_before_after_location: failure_analysis_only
+control:
+  shared_resume_wrapper: true
+  resume_min_silence_s: 0.8
+  recovery_attribution: shared_resume_wrapper_not_learned_gate_exclusive
+  micro_step_s: 0.4
+  max_t_s: 300.0
+  max_agent_responses: 4
+arms: [tuned_fsm, fd_mva, never_yield, lexicon_yield]
+tuned_fsm:
+  silence_speak_ms: 37.5
+  onset_yield_ms: 800.0
+  mapping:
+    agent_speaking: obs.agent_audible
+    user_onset_s: obs.patient_onset_s
+    silence_s: obs.silence_s
+fd_mva:
+  checkpoint: models/rebuild/gate_best.pt
+  device: cpu
+  embedding: deterministic_fake_512d_fixture_only
+qwen:
+  enabled: false
+  reason: preparation_fixture_does_not_run_real_gpu_qwen
+fixture:
+  chat_id: aqassistant_2088032820947584_05bee329-f0f4-4b0f-be17-bdaed7160a83
+  seeds: [11, 33]
+  fake_m4: true
+  expected_runs_per_arm: 2
+  expected_total_runs: 8
+  expected_checklist: [chief_complaint, triage_advice, disclaimer]
+  deterioration_terms: [胸闷]
+  output: data/processed/rebuild/preparation/closed_loop_fixture.json
+run_reader:
+  require_status: complete
+  require_exact_session_seed_arm_coverage: true
+  reject_duplicate_runs: true
+  allow_partial_main_table: false
+metrics:
+  censor_policy: separate_not_success_not_failure
+  timeout_policy: retain_in_eligible_denominator
+  empty_checklist_policy: failure
